@@ -1,55 +1,25 @@
 "use client";
 
-import { useState, useEffect, Suspense } from "react";
-import { useRouter } from "next/navigation";
-import { createClient } from "@/utils/supabase/client";
+import { useState, Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
 
 function UpdatePasswordForm() {
-  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [isExchangingCode, setIsExchangingCode] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
+  const isLoading = false;
+  const isExchangingCode = false;
+  const [error, setError] = useState<string | null>(
+    "Password updates are unavailable in this frontend-only site."
+  );
+  const success: string | null = null;
   const [formData, setFormData] = useState({
     password: "",
     confirmPassword: "",
   });
 
-  // Check if we have a valid session (code exchange already done by /auth/callback)
-  useEffect(() => {
-    const checkSession = async () => {
-      try {
-        const supabase = createClient();
-        const {
-          data: { session },
-          error,
-        } = await supabase.auth.getSession();
-
-        if (error || !session) {
-          console.error("Session check error:", error);
-          setError(
-            "Session expired or invalid. Please request a new password reset link."
-          );
-        }
-      } catch (err: any) {
-        console.error("Session check exception:", err);
-        setError("Failed to verify session. Please try again.");
-      } finally {
-        setIsExchangingCode(false);
-      }
-    };
-
-    checkSession();
-  }, []);
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null);
-    setSuccess(null);
 
     if (formData.password.length < 6) {
       setError("Password must be at least 6 characters");
@@ -61,46 +31,7 @@ function UpdatePasswordForm() {
       return;
     }
 
-    setIsLoading(true);
-
-    try {
-      const supabase = createClient();
-
-      // Check if we have a session
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-
-      if (!session) {
-        throw new Error(
-          "Session expired. Please request a new password reset link."
-        );
-      }
-
-      const { error } = await supabase.auth.updateUser({
-        password: formData.password,
-      });
-
-      if (error) {
-        throw new Error(error.message);
-      }
-
-      setSuccess("Password updated successfully! Redirecting to login...");
-
-      // Sign out and redirect to login
-      await supabase.auth.signOut();
-      setTimeout(() => {
-        router.push("/auth");
-      }, 2000);
-    } catch (err: unknown) {
-      if (err instanceof Error) {
-        setError(err.message || "Failed to update password");
-      } else {
-        setError("Failed to update password");
-      }
-    } finally {
-      setIsLoading(false);
-    }
+    setError("Password updates are unavailable in this frontend-only site.");
   };
 
   // Show loading while exchanging code

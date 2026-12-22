@@ -272,30 +272,14 @@ const DaySection = memo(function DaySection({
 export default function TimelineContent() {
   const containerRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
-  const [schedule, setSchedule] = useState<DaySchedule[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    async function fetchSchedule() {
-      try {
-        const res = await fetch("/api/timeline");
-        if (!res.ok) {
-          const data = await res.json();
-          throw new Error(data.error || "Failed to fetch schedule");
-        }
-        const data = await res.json();
-        setSchedule(data);
-      } catch (error: any) {
-        console.error("Error loading timeline:", error);
-        setError(error.message || "Something went wrong");
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchSchedule();
-  }, []);
+  const [schedule] = useState<DaySchedule[]>([
+    { day: 1, events: [{ name: "To be declared", time: "", venue: "" }] },
+    { day: 2, events: [{ name: "To be declared", time: "", venue: "" }] },
+    { day: 3, events: [{ name: "To be declared", time: "", venue: "" }] },
+    { day: 4, events: [{ name: "To be declared", time: "", venue: "" }] },
+  ]);
+  const loading = false;
+  const error: string | null = null;
 
   useEffect(() => {
     if (!loading && schedule.length > 0) {

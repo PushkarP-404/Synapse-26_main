@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect, useRef, useCallback } from "react";
+import { useState, useMemo, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Button } from "@/components/ui/Button";
@@ -110,17 +110,6 @@ const getAvailableDateRanges = (nights: number) => {
 
 type Step = "dates" | "payment" | "success";
 
-type AccommodationPackage = {
-  id: number;
-  package_name: string;
-  nights: number;
-  price: number;
-  start_date?: string;
-  end_date?: string;
-  is_active?: boolean;
-  qr_code?: string;
-};
-
 export function AccommodationComponent() {
   type Range = {
     startIndex: number;
@@ -134,87 +123,26 @@ export function AccommodationComponent() {
   };
 
   const router = useRouter();
-  const { user, isAuthenticated, loading: authLoading } = useAuth();
+  const { isAuthenticated, loading: authLoading } = useAuth();
 
   const [step, setStep] = useState<Step>("dates");
   const [selectedNights, setSelectedNights] = useState<number | null>(null);
   const [selectedRange, setSelectedRange] = useState<Range | null>(null);
   const [paymentScreenshot, setPaymentScreenshot] = useState("");
-  const [submitting, setSubmitting] = useState(false);
+  const [submitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
-  const [bookingId, setBookingId] = useState<number | null>(null);
-
   // File upload state
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
-  const [uploadingFile, setUploadingFile] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const uploadingFile = false;
+  const bookingId: number | null = null;
 
-  // API-fetched state
-  const [packages, setPackages] = useState<AccommodationPackage[]>([]);
-  const [pricing, setPricing] = useState<Record<number, number>>(DEFAULT_PRICING);
-  const [qrUrl, setQrUrl] = useState<string>(DEFAULT_QR_URL);
-  const [dataLoading, setDataLoading] = useState(true);
-
-  // Fetch accommodation data from APIs
-  useEffect(() => {
-    const fetchAccommodationData = async () => {
-      try {
-        // Fetch packages from accommodation_type table
-        const packagesRes = await fetch("/api/accommodation/packages");
-
-        // Process packages
-        if (packagesRes.ok) {
-          const packagesData = await packagesRes.json();
-          if (packagesData.packages && packagesData.packages.length > 0) {
-            setPackages(packagesData.packages);
-
-            // Build pricing map from packages
-            const newPricing: Record<number, number> = {};
-            let foundQrUrl: string | null = null;
-
-            packagesData.packages.forEach((pkg: AccommodationPackage) => {
-              // Extract nights from package_name (e.g., "2 Nights", "3 Nights Package")
-              const nightsMatch = pkg.package_name.match(/(\d+)\s*nights?/i);
-              if (nightsMatch && pkg.price) {
-                const nights = parseInt(nightsMatch[1], 10);
-                newPricing[nights] = pkg.price;
-              }
-
-              // Get QR code URL from the first package that has one
-              if (!foundQrUrl && pkg.qr_code) {
-                foundQrUrl = pkg.qr_code;
-              }
-            });
-
-            // Only update if we got valid pricing data
-            if (Object.keys(newPricing).length > 0) {
-              setPricing(newPricing);
-            }
-
-            // Update QR URL if found in packages
-            if (foundQrUrl) {
-              setQrUrl(foundQrUrl);
-            }
-          }
-        }
-      } catch (error) {
-        console.error("Error fetching accommodation data:", error);
-        // Fall back to defaults (already set)
-      } finally {
-        setDataLoading(false);
-      }
-    };
-
-    fetchAccommodationData();
-  }, []);
+  const [pricing] = useState<Record<number, number>>(DEFAULT_PRICING);
+  const qrUrl = DEFAULT_QR_URL;
 
   // Get available night options from pricing
-  const availableNights = useMemo(() => {
-    return Object.keys(pricing).map(n => parseInt(n, 10)).sort((a, b) => a - b);
-  }, [pricing]);
-
   const availableRanges = useMemo(
     () => (selectedNights ? getAvailableDateRanges(selectedNights) : []),
     [selectedNights]
@@ -331,88 +259,8 @@ export function AccommodationComponent() {
     }
   };
 
-  const uploadScreenshot = async (): Promise<string | null> => {
-    if (!selectedFile) return null;
-
-    setUploadingFile(true);
-    try {
-      const formData = new FormData();
-      formData.append("file", selectedFile);
-
-      const res = await fetch("/api/accommodation/upload-screenshot", {
-        method: "POST",
-        body: formData,
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.error || "Failed to upload screenshot");
-      }
-
-      return data.url;
-    } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : "Failed to upload screenshot";
-      setSubmitError(message);
-      return null;
-    } finally {
-      setUploadingFile(false);
-    }
-  };
-
   const handleSubmitBooking = async () => {
-    // Check if we have either a file or a URL
-    if (!selectedFile && !paymentScreenshot.trim()) {
-      setSubmitError("Please upload a payment screenshot or enter a URL");
-      return;
-    }
-
-    if (!selectedRange || !selectedNights || !user) {
-      setSubmitError("Missing booking information");
-      return;
-    }
-
-    setSubmitting(true);
-    setSubmitError("");
-
-    try {
-      // Upload file if selected
-      let screenshotUrl = paymentScreenshot.trim();
-      if (selectedFile) {
-        const uploadedUrl = await uploadScreenshot();
-        if (!uploadedUrl) {
-          setSubmitting(false);
-          return; // Error already set in uploadScreenshot
-        }
-        screenshotUrl = uploadedUrl;
-      }
-
-      const res = await fetch("/api/accommodation/book", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          user_id: user.id,
-          check_in: selectedRange.startDate.toISOString().split('T')[0],
-          check_out: selectedRange.endDate.toISOString().split('T')[0],
-          nights: selectedNights,
-          amount: totalPrice,
-          payment_screenshot_url: screenshotUrl,
-        }),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        setSubmitError(data.error || "Booking failed");
-      } else {
-        setBookingId(data.booking_id);
-        setStep("success");
-      }
-    } catch (error: unknown) {
-      setSubmitError("Failed to submit booking");
-    } finally {
-      setSubmitting(false);
-    }
+    setSubmitError("Bookings are unavailable because this site is running without a backend.");
   };
 
   if (authLoading) {

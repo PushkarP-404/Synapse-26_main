@@ -8,7 +8,6 @@ import { useState, useRef, useEffect } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useNavigationState } from "@/lib/useNavigationState";
 
 type Product = {
   slug: string;
@@ -20,27 +19,18 @@ type Product = {
   technicalSpecs: string[];
 };
 
-// API response type from merchandise_management table
-type MerchandiseApiProduct = {
-  product_id: number;
-  product_name: string;
-  price: number;
-  product_image: string[] | null;
-  description: string | null;
-  is_available: boolean | null;
-  technical_specs: string[] | null;
-};
-
-// Transform API response to local Product type
-const transformProduct = (apiProduct: MerchandiseApiProduct): Product => ({
-  slug: `product-${apiProduct.product_id}`,
-  name: apiProduct.product_name,
-  price: apiProduct.price || 0,
-  images: apiProduct.product_image || [],
-  description: apiProduct.description || "",
-  isAvailable: apiProduct.is_available ?? true,
-  technicalSpecs: apiProduct.technical_specs || [],
-});
+const PRODUCTS: Product[] = [
+  {
+    slug: "synapse-tshirt",
+    name: "Synapse T-Shirt",
+    price: 0,
+    images: ["/images_merch/Tshirt.jpeg", "/images_merch/Tshirt2.jpeg"],
+    description:
+      "Official Synapse merchandise. Price and availability to be announced.",
+    isAvailable: false,
+    technicalSpecs: [],
+  },
+];
 
 const ProductSection = ({ product }: { product: Product }) => {
   const [activeIdx, setActiveIdx] = useState(0);
@@ -216,46 +206,8 @@ const ProductSection = ({ product }: { product: Product }) => {
 
 export default function MerchPage() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [products, setProducts] = useState<Product[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const { registerLoading, unregisterLoading } = useNavigationState();
-
-  // Fetch products from API
-  useEffect(() => {
-    let isActive = true;
-
-    // Register loading so InitialLoader waits for this
-    registerLoading();
-
-    const fetchProducts = async () => {
-      try {
-        const response = await fetch("/api/merchandise");
-        const data = await response.json();
-
-        if (isActive && data.products && Array.isArray(data.products)) {
-          const transformedProducts = data.products.map(transformProduct);
-          setProducts(transformedProducts);
-        }
-      } catch (error) {
-        console.error("Error fetching merchandise:", error);
-      } finally {
-        if (isActive) {
-          setIsLoading(false);
-          // Unregister loading when done
-          unregisterLoading();
-        }
-      }
-    };
-
-    fetchProducts();
-
-    return () => {
-      if (isActive) {
-        isActive = false;
-        unregisterLoading();
-      }
-    };
-  }, [registerLoading, unregisterLoading]);
+  const products = PRODUCTS;
+  const isLoading = false;
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);

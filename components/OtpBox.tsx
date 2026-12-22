@@ -7,7 +7,6 @@ import {
   type KeyboardEvent,
   type ClipboardEvent,
 } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
 
 interface OtpBoxProps {
   email: string;
@@ -17,11 +16,9 @@ interface OtpBoxProps {
 
 export default function OtpBox({
   email,
-  otpType = "signup",
+  otpType: _otpType = "signup",
   goLogin,
 }: OtpBoxProps) {
-  const router = useRouter();
-  const searchParams = useSearchParams();
   const [otp, setOtp] = useState<string[]>(["", "", "", "", "", ""]);
   const [isLoading, setIsLoading] = useState(false);
   const [isResending, setIsResending] = useState(false);
@@ -75,86 +72,15 @@ export default function OtpBox({
       return;
     }
 
-    setIsLoading(true);
-
-    try {
-      const response = await fetch("/api/auth/verify-otp", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          email,
-          token: otpCode,
-          type: otpType,
-        }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "Verification failed");
-      }
-
-      setSuccess("Email verified successfully! Redirecting...");
-
-      // Redirect based on verification type
-      setTimeout(() => {
-        if (otpType === "recovery") {
-          // For password recovery, they'll be redirected to update password page
-          router.push("/auth/update-password");
-        } else {
-          // For signup verification, redirect to user profile (user stays logged in)
-          const next = searchParams.get("next");
-          router.push(next || "/user-profile");
-        }
-      }, 1500);
-    } catch (err: unknown) {
-      if (err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError("An error occurred during verification");
-      }
-    } finally {
-      setIsLoading(false);
-    }
+    setIsLoading(false);
+    setError("Code verification is unavailable in this frontend-only site.");
   };
 
   const handleResend = async () => {
     setError(null);
     setSuccess(null);
-    setIsResending(true);
-
-    try {
-      const response = await fetch("/api/auth/resend-otp", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          email,
-          type: otpType,
-        }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "Failed to resend code");
-      }
-
-      setSuccess("Verification code resent successfully!");
-      setOtp(["", "", "", "", "", ""]);
-      inputRefs.current[0]?.focus();
-    } catch (err: unknown) {
-      if (err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError("Failed to resend verification code");
-      }
-    } finally {
-      setIsResending(false);
-    }
+    setIsResending(false);
+    setError("Code delivery is unavailable in this frontend-only site.");
   };
 
   return (

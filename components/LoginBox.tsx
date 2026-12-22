@@ -3,8 +3,6 @@
 import type React from "react";
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useNavigationState } from "@/lib/useNavigationState";
 
 interface LoginBoxProps {
   goRegister: () => void;
@@ -12,9 +10,6 @@ interface LoginBoxProps {
 }
 
 export default function LoginBox({ goRegister, goForgot }: LoginBoxProps) {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const { startTransition } = useNavigationState();
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -25,42 +20,8 @@ export default function LoginBox({ goRegister, goForgot }: LoginBoxProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null);
-    setIsLoading(true);
-
-    try {
-      const response = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(formData),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "Login failed");
-      }
-
-      // Redirect based on admin status
-      startTransition();
-      if (data.isAdmin) {
-        router.push("/admin");
-      } else {
-        const next = searchParams.get("next");
-        router.push(next || "/");
-      }
-      router.refresh();
-    } catch (err: unknown) {
-      if (err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError("An error occurred during login");
-      }
-    } finally {
-      setIsLoading(false);
-    }
+    setIsLoading(false);
+    setError("Sign-in is unavailable in this frontend-only site.");
   };
 
   return (

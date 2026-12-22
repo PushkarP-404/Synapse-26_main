@@ -7,7 +7,6 @@ import { Loader2, Edit2, Save, X } from "lucide-react";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { createClient } from "@/utils/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Navbar } from "@/components/ui/Resizable-navbar";
 import NavigationPanel from "@/components/ui/NavigationPanel";
@@ -137,9 +136,9 @@ export default function UserProfile() {
   const { user, loading: authLoading, logout } = useAuth();
   const { startTransition } = useNavigationState();
 
-  const [userDetails, setUserDetails] = useState<UserDetails | null>(null);
-  const [registeredEvents, setRegisteredEvents] = useState<RegisteredEvent[]>([]);
-  const [accommodationBookings, setAccommodationBookings] = useState<AccommodationBooking[]>([]);
+  const [userDetails, _setUserDetails] = useState<UserDetails | null>(null);
+  const [registeredEvents, _setRegisteredEvents] = useState<RegisteredEvent[]>([]);
+  const [accommodationBookings, _setAccommodationBookings] = useState<AccommodationBooking[]>([]);
   const [dataLoading, setDataLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isEditing, setIsEditing] = useState(false);
@@ -148,81 +147,10 @@ export default function UserProfile() {
   const [saveError, setSaveError] = useState<string | null>(null);
 
   const fetchData = useCallback(async (userId: string, userEmail: string | undefined) => {
-    setDataLoading(true);
-    setError(null);
-    const supabase = createClient();
-
-    try {
-      // Fetch all data in parallel for better performance
-      const [userResult, regResult, accResult] = await Promise.all([
-        supabase.from("users").select("*").eq("user_id", userId).single(),
-        supabase
-          .from("event_registrations")
-          .select(`
-            *,
-            event_fee (
-              event (
-                event_name,
-                event_category (
-                  category_name
-                )
-              )
-            )
-          `)
-          .eq("registered_by_user_id", userId),
-        supabase
-          .from("accommodation_bookings")
-          .select("booking_id, nights, check_in, check_out, amount, verification_status, payment_status, created_at")
-          .eq("user_id", userId)
-          .order("created_at", { ascending: false }),
-      ]);
-
-      // Process user data
-      if (userResult.data) {
-        const fullName = userResult.data.user_name || "";
-        const nameParts = fullName.split(" ");
-        const firstName = nameParts[0] || "";
-        const lastName = nameParts.slice(1).join(" ") || "";
-
-        setUserDetails({
-          firstName,
-          lastName,
-          phone: userResult.data.phone || "N/A",
-          dateOfBirth: userResult.data.dob || "N/A",
-          gender: userResult.data.gender || "N/A",
-          university: userResult.data.college || "N/A",
-          email: userResult.data.email || userEmail || "N/A",
-        });
-      }
-
-      // Process registration data
-      if (regResult.data) {
-        const mappedEvents = regResult.data.map((reg) => {
-          const eventFee = reg.event_fee as { event?: { event_name?: string; event_category?: { category_name?: string } } } | null;
-          const eventObj = eventFee?.event;
-          const categoryObj = eventObj?.event_category;
-
-          return {
-            id: reg.registration_id,
-            name: eventObj?.event_name || "Unknown Event",
-            category: categoryObj?.category_name || "General",
-            status: reg.payment_status === "done" ? "Registered" : "Payment Pending",
-          };
-        });
-        setRegisteredEvents(mappedEvents);
-      }
-
-      // Process accommodation data
-      if (accResult.data && accResult.data.length > 0) {
-        setAccommodationBookings(accResult.data as AccommodationBooking[]);
-      }
-
-    } catch (err) {
-      console.error("Error fetching profile data:", err);
-      setError("Failed to load profile data. Please try again.");
-    } finally {
-      setDataLoading(false);
-    }
+    void userId;
+    void userEmail;
+    setDataLoading(false);
+    setError("Profile data is unavailable in this frontend-only site.");
   }, []);
 
   useEffect(() => {

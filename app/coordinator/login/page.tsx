@@ -1,8 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { createClient } from "@/utils/supabase/client";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/Button";
@@ -11,7 +9,6 @@ import { Calendar, Mail, Lock, AlertCircle } from "lucide-react";
 import Link from "next/link";
 
 export default function CoordinatorLoginPage() {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -19,41 +16,8 @@ export default function CoordinatorLoginPage() {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
-    setError("");
-
-    try {
-      const supabase = createClient();
-
-      // Sign in with email and password
-      const { error: authError } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-
-      if (authError) {
-        setError(authError.message);
-        setLoading(false);
-        return;
-      }
-
-      // Verify if user is a coordinator
-      const response = await fetch("/api/coordinator/verify");
-      const data = await response.json();
-
-      if (!response.ok || !data.isCoordinator) {
-        setError("You are not authorized as a coordinator. Please contact the admin.");
-        await supabase.auth.signOut();
-        setLoading(false);
-        return;
-      }
-
-      // Redirect to coordinator dashboard
-      router.push("/coordinator");
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "An error occurred during login");
-      setLoading(false);
-    }
+    setLoading(false);
+    setError("Coordinator sign-in is unavailable in this frontend-only site.");
   };
 
   return (

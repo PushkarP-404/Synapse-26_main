@@ -27,33 +27,8 @@ export default function ForgotPasswordBox({
       return;
     }
 
-    setIsLoading(true);
-
-    try {
-      const response = await fetch("/api/auth/reset-password", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "Failed to send reset email");
-      }
-
-      setSuccess("Password reset email sent! Please check your inbox.");
-    } catch (err: unknown) {
-      if (err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError("An error occurred");
-      }
-    } finally {
-      setIsLoading(false);
-    }
+    setIsLoading(false);
+    setError("Password recovery is unavailable in this frontend-only site.");
   };
 
   return (

@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useRef, useEffect, useState } from "react";
+import React, { useRef, useState } from "react";
 import { motion, useScroll, useTransform, MotionValue } from "framer-motion";
-import { createClient } from "@/utils/supabase/client";
+import { localArtists } from "@/lib/localArtists";
 
 // Fallback/Initial data type matching the transformed Supabase data
 interface CarouselArtist {
@@ -18,8 +18,17 @@ const COLORS = ["#FE431F", "#317D5F", "#0A7CC1", "#DDB100"];
 
 export default function ArtistCarousel() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [artists, setArtists] = useState<CarouselArtist[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [artists] = useState<CarouselArtist[]>(
+    localArtists.map((artist, index) => ({
+      day: artist.date,
+      tag: artist.genre,
+      artist: artist.name,
+      description: artist.description,
+      image: artist.image,
+      hexColor: COLORS[index % COLORS.length],
+    }))
+  );
+  const [loading] = useState(false);
 
   // Initialize scroll with a default or safe ref. 
   // We'll update layout when data loads.
@@ -27,80 +36,6 @@ export default function ArtistCarousel() {
     target: containerRef,
     offset: ["start start", "end end"]
   });
-
-  useEffect(() => {
-    const fetchArtists = async () => {
-      const supabase = createClient();
-
-      const { data, error } = await supabase
-        .from("artist")
-        .select(`
-          name,
-          bio,
-          genre,
-          artist_image_url,
-          concert (
-            concert_date
-          )
-        `);
-
-      if (error) {
-        console.error("Error fetching artists:", error);
-        setLoading(false);
-        return;
-      }
-
-      if (data && data.length > 0) {
-        // Sort by date
-        const sortedData = data.sort((a, b) => {
-          const dateA = new Date(a.concert?.concert_date || "");
-          const dateB = new Date(b.concert?.concert_date || "");
-          return dateA.getTime() - dateB.getTime();
-        });
-
-        const transformedData: CarouselArtist[] = sortedData.map((item, index) => {
-          // Calculate Day X relative to Feb 26, 2026
-          let dayLabel = "TBA";
-          if (item.concert?.concert_date) {
-            const concertDate = new Date(item.concert.concert_date);
-            const baseDate = new Date("2026-02-26");
-            // Difference in milliseconds
-            const diffTime = concertDate.getTime() - baseDate.getTime();
-            // Difference in days (rounded appropriately)
-            const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
-            // 0-indexed difference, so +1 for Day 1
-            const dayNum = diffDays + 1;
-            dayLabel = `DAY ${dayNum.toString().padStart(2, '0')}`;
-          }
-
-          return {
-            day: dayLabel,
-            tag: item.genre || "MUSIC",
-            artist: item.name,
-            description: item.bio || "",
-            image: item.artist_image_url || "/images_home/placeholder.jpg",
-            hexColor: COLORS[index % COLORS.length]
-          };
-        });
-
-        setArtists(transformedData);
-      } else {
-        // Empty state - Single TBA card
-        const tbaArtist: CarouselArtist = {
-          day: "TBA",
-          tag: "COMING SOON",
-          artist: "TO BE DECLARED",
-          description: "Stay tuned for the reveal!",
-          image: "", // Empty string will signal fallback
-          hexColor: COLORS[0],
-        };
-        setArtists([tbaArtist]);
-      }
-      setLoading(false);
-    };
-
-    fetchArtists();
-  }, []);
 
   return (
     <div
