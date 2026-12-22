@@ -54,6 +54,13 @@ const TeamMemberCard = ({ member }: { member: TeamMember }) => (
   </div>
 )
 
+const SectionTitle = ({ title, subtitle }: { title: string; subtitle: string }) => (
+  <div className="text-center mb-12">
+    <h2 className="font-joker text-white text-3xl uppercase">{title}</h2>
+    <p className="font-roboto text-gray-400 mt-3">{subtitle}</p>
+  </div>
+)
+
 const TeamSection = ({ title, members }: { title: string; members: TeamMember[] }) => (
   <section className="w-full py-16 px-4 md:px-8 flex flex-col items-center">
     <h2 className="font-joker text-white text-3xl border border-gray-500 px-6 py-3 mb-12 text-center">
@@ -97,6 +104,7 @@ export default function TeamPage() {
     { name: "Namra Sanandiya", position: "PR head", image: "/images_teams/namra_3r.jpeg", instagram: "https://www.instagram.com/oyy_namra?igsh=MXRrM3N6bWhxM2VrNA==", linkedin: "https://www.linkedin.com/in/namra-sanandiya-146673284?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app" },
     { name: "Kosha Dalsaniya", position: "Events Head", image: "/images_teams/kosha_3r.jpeg", instagram: "https://www.instagram.com/_kd1123_?igsh=dzl6bnhlcWNhcGZu&utm_source=qr", linkedin: "https://www.linkedin.com/in/kosha-dalsaniya-1478702b5?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=ios_app" },
   ]
+  const leadershipTeam = mainTeamMembers.slice(0, 2)
 
   const coreTeam: TeamMember[] = [
     { name: "Krish Paghadar", position: "Hospitality", image: "/images_teams/krish_2n.jpg", instagram: "https://www.instagram.com/the_real_krrish?igsh=MXY4MWQ0ejBzbHVibQ==", linkedin: "https://www.linkedin.com/in/krish-paghadar-33b3a0326?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app" },
@@ -173,7 +181,7 @@ export default function TeamPage() {
           <div className="flex flex-wrap justify-center gap-12 md:gap-20">
             {leadershipTeam.map((member, idx) => (
               <div key={`leader-${idx}`} className="transform md:scale-110">
-                <TeamMemberCard member={member} index={idx} />
+                <TeamMemberCard member={member} />
               </div>
             ))}
           </div>
@@ -189,8 +197,6 @@ export default function TeamPage() {
         <TeamSection 
           title="web development team" 
           members={webTeam}
-          subtitle="Building the digital experience"
-          layout="default"
         />
       </section>
 
