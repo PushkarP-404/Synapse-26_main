@@ -7,10 +7,10 @@ interface RegisterBoxProps {
   goOtp: (email: string) => void;
 }
 
-export default function RegisterBox({ goLogin, goOtp }: RegisterBoxProps) {
+export default function RegisterBox({ goLogin, goOtp: _goOtp }: RegisterBoxProps) {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const isLoading = false;
   const [error, setError] = useState<string | null>(null);
 
   const [formData, setFormData] = useState({
@@ -55,43 +55,7 @@ export default function RegisterBox({ goLogin, goOtp }: RegisterBoxProps) {
       return;
     }
 
-    setIsLoading(true);
-
-    try {
-      const response = await fetch("/api/auth/register", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          email: formData.email,
-          password: formData.password,
-          first_name: formData.firstName,
-          last_name: formData.lastName,
-          phone: formData.countryCode + formData.phone,
-          college: formData.college,
-          gender: formData.gender,
-          dob: formData.dob,
-        }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "Registration failed");
-      }
-
-      // Move to OTP verification screen
-      goOtp(formData.email);
-    } catch (err: unknown) {
-      if (err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError("An error occurred during registration");
-      }
-    } finally {
-      setIsLoading(false);
-    }
+    setError("Registration is unavailable in this frontend-only site.");
   };
 
   return (

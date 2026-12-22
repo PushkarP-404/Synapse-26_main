@@ -3,7 +3,6 @@
 import { ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import CoordinatorAuthGuard from "@/components/coordinator/CoordinatorAuthGuard";
-import { createClient } from "@/utils/supabase/client";
 import { Home, LogOut, Calendar } from "lucide-react";
 import Link from "next/link";
 
@@ -13,8 +12,6 @@ export default function CoordinatorLayout({ children }: { children: ReactNode })
   const isLoginPage = pathname === "/coordinator/login";
 
   const handleSignOut = async () => {
-    const supabase = createClient();
-    await supabase.auth.signOut();
     router.push("/");
   };
 

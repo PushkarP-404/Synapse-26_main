@@ -20,11 +20,11 @@ bun dev
 
 ### Overview
 
-A Next.js web application powering the Synapse 2026 website. This repository contains the frontend application, admin interfaces, API routes, components, utilities, and integration code used to run and maintain the public site and admin panels.
+A Next.js web application powering the Synapse 2026 website. The public-facing pages preserve the frontend experience and use local display content.
 
-**Key goals:** present event information, enable registrations and payments, manage artists and sponsors, and provide a small CMS for admins.
+**Key goals:** present event information and retain the website's visual experience without requiring a configured database.
 
-**Tech stack (high level):** Next.js, React, Tailwind CSS, Supabase, various React animation/3D libraries (GSAP, react-three), and TypeScript.
+**Tech stack (high level):** Next.js, React, Tailwind CSS, GSAP, React Three Fiber, and TypeScript.
 
 ### Contents of this README
 - **Overview:** project purpose and features
@@ -68,11 +68,11 @@ See `package.json` for the exact script definitions.
 - `components/admin/` — admin-specific components and guards
 - `hooks/` — custom React hooks (e.g. `useAuth`)
 - `lib/` — helper libraries (e.g. `checkAdmin`, `cors`, `utils`)
-- `utils/supabase/` — Supabase client setups and server helpers
+- `lib/localEvents.ts` and `lib/localArtists.ts` — local display content used by public pages
 - `public/` — static assets (fonts, images)
 - `styles/` — global design tokens and Tailwind configuration
 - `types/` — shared TypeScript types
-- `app/api/` — API route implementations for server actions
+- `app/api/` — legacy backend routes; backend-dependent operations are not part of the frontend-only setup
 
 This repository follows a conventional Next.js layout with App Router routing and server/client components. The `admin` subtree contains routes and components used for administrative workflows (managing events, artists, sponsors, users, etc.).
 
@@ -84,15 +84,7 @@ This repository follows a conventional Next.js layout with App Router routing an
 
 ### Environment Variables
 
-Place environment variables in a `.env.local` file for local development. Example `.env.local` (never commit this file):
-
-```text
-NEXT_PUBLIC_SUPABASE_URL=https://xyzcompany.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=public-anon-key
-SUPABASE_SERVICE_ROLE_KEY=service-role-secret
-RAZORPAY_KEY_ID=rzp_test_...
-RAZORPAY_KEY_SECRET=...
-```
+The public-facing website runs without a `.env.local` file or Supabase credentials. Event, artist, timeline, merchandise, and accommodation display content is provided locally by the frontend.
 
 ### Authentication and Admin
 
@@ -104,9 +96,10 @@ RAZORPAY_KEY_SECRET=...
 - Tailwind CSS is used for styling. Custom tokens live in `styles/design-tokens.css` and `tailwind.config.js`.
 - Static images and fonts are in `public/` organized by domain (home, events, merch, sponsors, etc.).
 
-### Third-party Services & Libraries
+Authentication, registration, booking, analytics, and admin data operations require backend services and are not available in the frontend-only setup.
 
-- Supabase for authentication and data
+### Third-party Libraries
+
 - GSAP and `react-three` libraries for animations and 3D visuals
 
 ### Building for Production
@@ -125,8 +118,8 @@ npm start
 
 ### Deployment
 
-- The project is compatible with Vercel (Next.js recommended), Netlify, or other Node.js hosts. If deploying to Vercel, set the environment variables in the project settings and enable any preview branch protections you need.
-- Make sure server-only secrets (like `SUPABASE_SERVICE_ROLE_KEY`) are stored only in secure environment settings and never exposed to client bundles.
+- The project is compatible with Vercel (Next.js recommended), Netlify, or other Node.js hosts.
+- No backend secrets are required for the frontend-only site.
 
 ### Contributing
 

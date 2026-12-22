@@ -298,7 +298,6 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         {/* DNS prefetch for Supabase */}
-        <link rel="dns-prefetch" href="https://supabase.co" />
 
         {/* JSON-LD Structured Data for SEO */}
         <script

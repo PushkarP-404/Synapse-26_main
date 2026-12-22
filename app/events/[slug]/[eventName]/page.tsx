@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams, useRouter } from "next/navigation";
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo } from "react";
 import Image from "next/image";
 import { Navbar } from "@/components/ui/Resizable-navbar";
 import NavigationPanel from "@/components/ui/NavigationPanel";
@@ -34,13 +34,6 @@ export default function EventPage() {
         const order = ["solo", "duet", "group"];
         return [...fees].sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type));
     }, [fees]);
-
-    // Reset selection when fees change
-    useEffect(() => {
-        if (sortedFees.length > 0) {
-            setSelectedFeeIndex(0);
-        }
-    }, [sortedFees.length]);
 
     // Handle errors
     if (error || (!loading && !event)) {
@@ -199,9 +192,10 @@ export default function EventPage() {
                                 </div>
 
                                 <Button
-                                    className="w-fit px-12 py-6 text-xl font-jqka tracking-[0.2em] uppercase bg-transparent border border-red-600 text-red-600 hover:bg-red-600 hover:text-white transition-all duration-300 rounded-none mt-4 shadow-[0_0_15px_rgba(220,38,38,0.2)] cursor-pointer"
+                                    disabled={!event.is_registration_open}
+                                    className="w-fit px-12 py-6 text-xl font-jqka tracking-[0.2em] uppercase bg-transparent border border-red-600 text-red-600 hover:bg-red-600 hover:text-white transition-all duration-300 rounded-none mt-4 shadow-[0_0_15px_rgba(220,38,38,0.2)] cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
                                     onClick={() => {
-                                        if (!currentFee) return;
+                                        if (!currentFee || !event.is_registration_open) return;
                                         // Start loading animation first
                                         startTransition();
                                         const queryParams = new URLSearchParams({
@@ -216,7 +210,7 @@ export default function EventPage() {
                                         router.push(`/events/${slug}/${eventNameSlug}/register?${queryParams.toString()}`);
                                     }}
                                 >
-                                    REGISTER
+                                    {event.is_registration_open ? "REGISTER" : "REGISTRATION UNAVAILABLE"}
                                 </Button>
                             </div>
                         ) : (

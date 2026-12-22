@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { createClient } from "@/utils/supabase/client";
+import { localArtists } from "@/lib/localArtists";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -17,8 +17,8 @@ type Artist = {
 
 export default function ArtistsSection() {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [artists, setArtists] = useState<Artist[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [artists] = useState<Artist[]>(localArtists);
+  const [loading] = useState(false);
 
   const artistSectionRef = useRef<HTMLDivElement>(null);
   const artistSvgRef = useRef<SVGSVGElement>(null);
@@ -26,57 +26,6 @@ export default function ArtistsSection() {
   const artistDotRef = useRef<HTMLDivElement>(null);
   const imagesContainerRef = useRef<HTMLDivElement>(null);
   const carouselTimerRef = useRef<NodeJS.Timeout | null>(null);
-
-  useEffect(() => {
-    const fetchArtists = async () => {
-      const supabase = createClient();
-      const { data, error } = await supabase
-        .from("artist")
-        .select(`
-          name,
-          artist_image_url,
-          concert (
-            concert_date
-          )
-        `);
-
-      if (error) {
-        console.error("Error fetching artists:", error);
-        setLoading(false);
-        return;
-      }
-
-      let loadedArtists: Artist[] = [];
-
-      if (data && data.length > 0) {
-        loadedArtists = data.map((item) => ({
-          name: item.name,
-          date: item.concert?.concert_date
-            ? new Date(item.concert.concert_date).toLocaleDateString("en-GB", {
-              day: "numeric",
-              month: "long",
-              year: "numeric",
-            })
-            : "DATE TBA",
-          image: item.artist_image_url || "/images_home/AdityaGadhvi.jpeg",
-        }));
-      } else {
-        // Empty state
-        loadedArtists = [
-          {
-            name: "TO BE DECLARED",
-            date: "COMING SOON",
-            image: "", // Empty image string triggers fallback UI
-          },
-        ];
-      }
-
-      setArtists(loadedArtists);
-      setLoading(false);
-    };
-
-    fetchArtists();
-  }, []);
 
   const generateViewportPath = useCallback(() => {
     if (typeof window === "undefined") return "";
